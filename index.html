@@ -5,10 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Propertiesindi | Plots &amp; Land for Sale in Karnataka</title>
 <meta name="description" content="Big properties only: plots, land, warehouses and commercial buildings in Bengaluru & Karnataka for sale, lease, rent, joint venture, auction and pre-leased deals.">
+<link rel="canonical" href="https://manojstars.github.io/propertiesindi/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Propertiesindi">
+<meta property="og:title" content="Propertiesindi | Plots & Land for Sale in Karnataka">
+<meta property="og:description" content="Plots, land, warehouses and commercial buildings in Bengaluru & Karnataka — sale, lease, rent, JV, auction and pre-leased.">
+<meta property="og:url" content="https://manojstars.github.io/propertiesindi/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Propertiesindi | Plots & Land for Sale in Karnataka">
+<meta name="twitter:description" content="Big properties only — plots, land, warehouses and commercial buildings across Karnataka.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Propertiesindi","url":"https://manojstars.github.io/propertiesindi/","areaServed":"Karnataka, India","description":"Portal for big properties: plots, land, warehouses and commercial buildings in Bengaluru and Karnataka."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Propertiesindi","url":"https://manojstars.github.io/propertiesindi/","potentialAction":{"@type":"SearchAction","target":"https://manojstars.github.io/propertiesindi/?q={search_term_string}","query-input":"required name=search_term_string"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#2f5d3a">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1d3a26">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
 </head>
 <body>
 <a class="skip" href="#results">Skip to listings</a>
@@ -59,6 +74,16 @@
     <div id="primeCarousel" class="prime"></div>
   </section>
 
+  <section class="wrap" id="insights" aria-label="Locality price insights">
+    <div class="sec-head"><h2>Locality price insights</h2><span class="muted sm-note">Average Sell asking price per sq.ft by locality — computed from listings on this site (currently sample listings, 3+ per locality only)</span></div>
+    <div id="insightsList" class="chips"></div>
+  </section>
+
+  <section class="wrap" id="dealsSection" aria-label="Price drops and urgent deals" hidden>
+    <div class="sec-head"><h2>Price drops &amp; urgent deals</h2><span class="muted sm-note">Listings the seller has flagged as a price drop or urgent sale</span></div>
+    <div id="dealsList" class="grid"></div>
+  </section>
+
   <section class="wrap layout" id="results">
     <aside class="filters" aria-label="Filters">
       <div class="f-head"><h2>Filters</h2><button id="clearFilters" class="btn ghost sm">Clear all</button></div>
@@ -76,13 +101,13 @@
             <option value="ppsf">Price per sq.ft</option><option value="areaDesc">Area: largest first</option><option value="newest">Newest first</option>
           </select></label>
           <div class="viewbtns" role="group" aria-label="View">
-            <button data-view="grid" class="vbtn active">Grid</button><button data-view="list" class="vbtn">List</button><button data-view="locality" class="vbtn">Locality</button>
+            <button data-view="grid" class="vbtn active">Grid</button><button data-view="list" class="vbtn">List</button><button data-view="locality" class="vbtn">Locality</button><button data-view="map" class="vbtn">Map</button>
           </div>
         </div>
       </div>
       <div id="activeChips" class="chips"></div>
-      <div id="skeletons" class="grid" hidden></div>
       <div id="listings" class="grid"></div>
+      <button id="moreBtn" class="btn secondary wide" hidden>Show more</button>
       <div id="noResults" class="empty" hidden>
         <h3>No properties match those filters</h3>
         <p>Loosen one filter, or set an alert and we will surface matching properties here when they are posted.</p>
@@ -128,7 +153,20 @@
   <section class="wrap">
     <h1>Highlight &amp; Advertise</h1><p class="muted">Paid placements are always labelled. Gold means paid highlight — never a quality claim.</p>
     <div id="rateCards" class="rates"></div>
-    <div class="narrow"><h2>Advertise enquiry</h2>
+    <div class="narrow"><h2>Build a campaign</h2>
+    <p class="muted">Pick a slot, a duration and a locality — the price is computed from the rate card. Nothing goes live until payment is confirmed.</p>
+    <form id="campaignForm" novalidate>
+      <label>Slot<select id="cSlot"></select></label>
+      <label>Duration (months)<select id="cMonths"><option>1</option><option>3</option><option>6</option><option>12</option></select></label>
+      <label>Locality targeting<select id="cLocality"></select></label>
+      <label>Your name<input id="cName" required></label>
+      <label>Mobile<input id="cPhone" inputmode="tel" required></label>
+      <p id="cTotal" class="form-msg" role="status"></p>
+      <button class="btn primary" type="submit">Request campaign</button>
+      <p id="campaignMsg" class="form-msg" role="status"></p>
+    </form>
+    <div id="campaignList"></div>
+    <h2>Advertise enquiry</h2>
     <form id="adForm" novalidate>
       <label>Your name<input id="adName" required></label>
       <label>Mobile<input id="adPhone" inputmode="tel" required></label>
@@ -163,8 +201,8 @@
 
 <div id="compareBar" class="comparebar" hidden><span id="compareText"></span><button id="compareOpen" class="btn primary sm">Compare now</button><button id="compareClear" class="btn ghost sm">Clear</button></div>
 
-<div id="detailModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle"><div class="modal-card"><button class="iconbtn close" id="detailClose" aria-label="Close details">✕</button><div id="detailBody"></div></div></div>
-<div id="compareModal" class="modal" hidden role="dialog" aria-modal="true" aria-label="Compare properties"><div class="modal-card"><button class="iconbtn close" id="compareClose" aria-label="Close compare">✕</button><div id="compareBody"></div></div></div>
+<div id="detailModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle"><div class="modal-card"><button class="iconbtn close" id="detailClose" aria-label="Close details"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div id="detailBody"></div></div></div>
+<div id="compareModal" class="modal" hidden role="dialog" aria-modal="true" aria-label="Compare properties"><div class="modal-card"><button class="iconbtn close" id="compareClose" aria-label="Close compare"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div id="compareBody"></div></div></div>
 <div id="toast" class="toast" hidden role="status"></div>
 
 <footer class="wrap foot">
