@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Land &amp; Big Buildings — Bengaluru | Plots &amp; Land for Sale in Karnataka</title>
+<meta name="description" content="Big properties only: plots, land, warehouses and commercial buildings in Bengaluru & Karnataka for sale, lease, rent, joint venture, auction and pre-leased deals.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#results">Skip to listings</a>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#" data-nav="home" aria-label="Land and Big Buildings home">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg>
+      <span>Land <em>&amp;</em> Big Buildings<small>Bengaluru · Karnataka</small></span>
+    </a>
+    <nav class="mainnav" aria-label="Main">
+      <button data-nav="home">Buy Plots</button>
+      <button data-nav="saved">Saved <span id="savedCount" class="count">0</span></button>
+      <button data-nav="post">Post Property</button>
+      <button data-nav="dashboard">Seller Dashboard</button>
+      <button data-nav="advertise">Advertise</button>
+    </nav>
+    <button id="themeToggle" class="iconbtn" aria-label="Toggle dark theme" title="Toggle theme">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="view-home">
+  <section class="hero">
+    <div class="wrap">
+      <p class="kicker">Big properties only · No small flats</p>
+      <h1>Plots &amp; Land for Sale in Karnataka</h1>
+      <p class="sub">Residential plots, gated layouts, agricultural and industrial land, warehouses and commercial buildings — for sale, lease, rent, joint venture, auction and pre-leased deals.</p>
+      <div class="txn-tabs" role="tablist" aria-label="Transaction type" id="txnTabs"></div>
+      <form id="heroSearch" class="searchband" aria-label="Search properties">
+        <label>Keyword<input id="q" type="search" placeholder="Search locality, project or type — try Devanahalli" autocomplete="off"></label>
+        <label>Property type<select id="qType"></select></label>
+        <label>City / District<select id="qCity"></select></label>
+        <button class="btn primary" type="submit">Search properties</button>
+      </form>
+      <div class="chips" id="localityChips" aria-label="Popular areas"></div>
+    </div>
+  </section>
+
+  <section class="wrap" id="primeSection" aria-label="Prime featured properties">
+    <div class="sec-head"><h2>Prime — hero highlights</h2><span class="goldtag">Paid highlight</span></div>
+    <div id="primeCarousel" class="prime"></div>
+  </section>
+
+  <section class="wrap layout" id="results">
+    <aside class="filters" aria-label="Filters">
+      <div class="f-head"><h2>Filters</h2><button id="clearFilters" class="btn ghost sm">Clear all</button></div>
+      <div id="filterForm"></div>
+      <button id="saveSearchBtn" class="btn secondary wide">Save this search</button>
+      <div id="savedSearches" class="saved-searches"></div>
+    </aside>
+    <div class="results-col">
+      <div class="r-head">
+        <div><h2 id="resultTitle">All big properties</h2><p id="resultCount" class="muted" role="status"></p></div>
+        <div class="r-tools">
+          <label>Area unit<select id="unitSel"><option value="sqft">sq.ft</option><option value="sqyd">sq.yd</option><option value="acre">acre</option><option value="guntha">guntha</option><option value="cent">cent</option></select></label>
+          <label>Sort<select id="sortSel">
+            <option value="featured">Featured first</option><option value="priceAsc">Price: low to high</option><option value="priceDesc">Price: high to low</option>
+            <option value="ppsf">Price per sq.ft</option><option value="areaDesc">Area: largest first</option><option value="newest">Newest first</option>
+          </select></label>
+          <div class="viewbtns" role="group" aria-label="View">
+            <button data-view="grid" class="vbtn active">Grid</button><button data-view="list" class="vbtn">List</button><button data-view="locality" class="vbtn">Locality</button>
+          </div>
+        </div>
+      </div>
+      <div id="activeChips" class="chips"></div>
+      <div id="skeletons" class="grid" hidden></div>
+      <div id="listings" class="grid"></div>
+      <div id="noResults" class="empty" hidden>
+        <h3>No properties match those filters</h3>
+        <p>Loosen one filter, or set an alert and we will surface matching properties here when they are posted.</p>
+        <form id="alertForm" class="inline-form">
+          <input id="alertContact" inputmode="tel" placeholder="Your 10-digit mobile" aria-label="Mobile for alert">
+          <button class="btn primary" type="submit">Create alert</button>
+        </form>
+        <p id="alertMsg" class="form-msg" role="status"></p>
+        <button id="clearFilters2" class="btn secondary">Clear all filters</button>
+      </div>
+      <div id="recentSection" hidden><h3>Recently viewed</h3><div id="recentList" class="grid"></div></div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-label="Advertisement">
+    <div class="adslot"><span class="adlabel">Advertisement</span><div><strong>Reach land buyers across Karnataka</strong><p>Hero banners from ₹25,000/month. Project Launch package ₹1,49,999.</p></div><button class="btn secondary" data-nav="advertise">See rate card</button></div>
+  </section>
+</main>
+
+<main id="view-post" hidden>
+  <section class="wrap narrow">
+    <h1>Post a property</h1><p class="muted">Free to post. Add a paid highlight at the end if you want top placement.</p>
+    <form id="postForm" novalidate></form>
+    <p id="postMsg" class="form-msg" role="status"></p>
+  </section>
+</main>
+
+<main id="view-dashboard" hidden>
+  <section class="wrap narrow">
+    <h1>Seller dashboard</h1>
+    <form id="dashForm" class="inline-form"><input id="dashPhone" inputmode="tel" placeholder="Seller mobile number" aria-label="Seller mobile number"><button class="btn primary" type="submit">Show my listings</button></form>
+    <p class="muted sm-note">Demo: try 9845012345, 9845023456 or 9845034567 — or the number you posted a property with.</p>
+    <p id="dashMsg" class="form-msg" role="status"></p>
+    <div id="dashList"></div>
+  </section>
+</main>
+
+<main id="view-saved" hidden>
+  <section class="wrap"><h1>Saved properties</h1><div id="savedList" class="grid"></div><div id="savedEmpty" class="empty" hidden><h3>Nothing saved yet</h3><p>Tap Save on any property and it will wait for you here.</p><button class="btn primary" data-nav="home">Browse properties</button></div></section>
+</main>
+
+<main id="view-advertise" hidden>
+  <section class="wrap">
+    <h1>Highlight &amp; Advertise</h1><p class="muted">Paid placements are always labelled. Gold means paid highlight — never a quality claim.</p>
+    <div id="rateCards" class="rates"></div>
+    <div class="narrow"><h2>Advertise enquiry</h2>
+    <form id="adForm" novalidate>
+      <label>Your name<input id="adName" required></label>
+      <label>Mobile<input id="adPhone" inputmode="tel" required></label>
+      <label>Product<select id="adProduct"></select></label>
+      <label>Message<textarea id="adMsg" rows="3" placeholder="Which property or brand, and where do you want it shown?"></textarea></label>
+      <button class="btn primary" type="submit">Send enquiry</button>
+      <p id="adFormMsg" class="form-msg" role="status"></p>
+    </form></div>
+  </section>
+</main>
+
+<div id="compareBar" class="comparebar" hidden><span id="compareText"></span><button id="compareOpen" class="btn primary sm">Compare now</button><button id="compareClear" class="btn ghost sm">Clear</button></div>
+
+<div id="detailModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle"><div class="modal-card"><button class="iconbtn close" id="detailClose" aria-label="Close details">✕</button><div id="detailBody"></div></div></div>
+<div id="compareModal" class="modal" hidden role="dialog" aria-modal="true" aria-label="Compare properties"><div class="modal-card"><button class="iconbtn close" id="compareClose" aria-label="Close compare">✕</button><div id="compareBody"></div></div></div>
+<div id="toast" class="toast" hidden role="status"></div>
+
+<footer class="wrap foot">
+  <p><strong>Land &amp; Big Buildings — Bengaluru.</strong> Big properties only. Seed listings on this MVP are sample listings, clearly tagged, until real inventory is added. Phone numbers stay masked until an enquiry is sent.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
