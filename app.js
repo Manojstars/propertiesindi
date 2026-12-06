@@ -1,5 +1,5 @@
 "use strict";
-/* Land & Big Buildings — static MVP. Data persists in localStorage. Seed listings are samples. */
+/* Propertiesindi — static MVP. Data persists in localStorage. Seed listings are samples. */
 const LS={get(k,d){try{const v=localStorage.getItem("lbb_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("lbb_"+k,JSON.stringify(v))}catch(e){}}};
 const TXNS=["Sell","Lease","Rent","Joint Venture","Auction","Pre-Leased"];
 const TYPES=["Residential Plot","Gated Layout","Agricultural Land","Industrial Land","Commercial Land","Warehouse","Factory","Cold Storage","Commercial Complex","Office Building","Retail / Showroom","Hotel","Hospital","School / Institution","Large Project"];
@@ -258,11 +258,143 @@ function renderDashboard(phone){
   if(l&&userListings.some(x=>x.id===id)){userListings=userListings.map(x=>x.id===id?{...x,highlight:plan}:x);LS.set("userListings",userListings)}
   toast("Highlight requested: "+plan);renderDashboard(phone);render()});
 }
+/* ---------- Registrations (multi-role) ---------- */
+const ROLES=[
+ {id:"buyer",name:"Buyer / Investor",desc:"Looking to buy plots, land or big buildings.",fields:[
+  {k:"budget",label:"Budget range",kind:"select",opts:["Under ₹50 Lakh","₹50 Lakh – ₹1 Cr","₹1–5 Cr","₹5–25 Cr","Above ₹25 Cr"]},
+  {k:"types",label:"Interested property types",kind:"text",ph:"e.g. Residential Plot, Industrial Land"},
+  {k:"prefCities",label:"Preferred cities",kind:"text",ph:"e.g. Bengaluru Urban, Mysuru"}]},
+ {id:"renter",name:"Renter / Tenant",desc:"Looking to rent or lease a property.",fields:[
+  {k:"lookingFor",label:"Looking for (property type)",kind:"select",opts:TYPES},
+  {k:"rentBudget",label:"Budget per month (₹)",kind:"number"},
+  {k:"neededBy",label:"Needed by",kind:"date"},
+  {k:"duration",label:"Lease duration",kind:"select",opts:["Under 12 months","1–3 years","3–5 years","5+ years"]}]},
+ {id:"landowner",name:"Land Owner",desc:"Owns land or plots to sell or lease.",fields:[
+  {k:"landType",label:"Land type",kind:"select",opts:["Residential Plot","Agricultural Land","Industrial Land","Commercial Land","Gated Layout"]},
+  {k:"landArea",label:"Total area",kind:"number"},
+  {k:"landUnit",label:"Area unit",kind:"select",opts:["sq.ft","sq.yd","acre","guntha","cent"]},
+  {k:"landLocation",label:"Location / district",kind:"text",ph:"Locality, district"},
+  {k:"intent",label:"Intent",kind:"select",opts:["Sell","Lease","Joint Venture"]}]},
+ {id:"buildingowner",name:"Building / Property Owner",desc:"Owns commercial buildings, warehouses and other big properties.",fields:[
+  {k:"bType",label:"Building type",kind:"select",opts:["Commercial Complex","Office Building","Warehouse","Factory","Cold Storage","Retail / Showroom","Hotel","Hospital","School / Institution"]},
+  {k:"builtup",label:"Built-up area (sq.ft)",kind:"number"},
+  {k:"bLocation",label:"Location",kind:"text",ph:"Locality, city"},
+  {k:"intent",label:"Intent",kind:"select",opts:["Sell","Lease","Rent"]}]},
+ {id:"broker",name:"Broker / Agent",desc:"Agent or agency listing properties for clients.",fields:[
+  {k:"agency",label:"Agency name",kind:"text"},
+  {k:"reraAgent",label:"RERA agent registration no.",kind:"text",ph:"e.g. PRM/KA/RERA/…"},
+  {k:"areasServed",label:"Areas served",kind:"text",ph:"e.g. Whitefield, Devanahalli"},
+  {k:"experience",label:"Years of experience",kind:"number"}]},
+ {id:"developer",name:"Developer / Builder",desc:"Builder or developer with projects and layouts.",fields:[
+  {k:"company",label:"Company name",kind:"text"},
+  {k:"reraDev",label:"RERA developer / project no.",kind:"text"},
+  {k:"projects",label:"Ongoing projects (count)",kind:"number"},
+  {k:"citiesActive",label:"Cities active in",kind:"text",ph:"e.g. Bengaluru Urban, Tumakuru"}]},
+ {id:"advertiser",name:"Advertiser / Business",desc:"Wants banner or featured advertising on Propertiesindi.",fields:[
+  {k:"business",label:"Business name",kind:"text"},
+  {k:"bizCategory",label:"Business category",kind:"select",opts:["Home Loan","Legal","Interiors","Furniture","Other"]},
+  {k:"adBudget",label:"Monthly ad budget (₹)",kind:"number"}]},
+ {id:"nri",name:"NRI Buyer",desc:"Buying from outside India.",fields:[
+  {k:"country",label:"Country of residence",kind:"text",ph:"e.g. UAE, USA, Singapore"},
+  {k:"budget",label:"Budget range",kind:"select",opts:["Under ₹50 Lakh","₹50 Lakh – ₹1 Cr","₹1–5 Cr","₹5–25 Cr","Above ₹25 Cr"]},
+  {k:"types",label:"Interested property types",kind:"text",ph:"e.g. Gated Layout, Commercial Complex"},
+  {k:"siteVisit",label:"Needs site-visit assistance?",kind:"select",opts:["Yes","No"]}]}
+];
+let members=LS.get("members",[]),session=LS.get("session",null),regRole="buyer";
+const roleById=id=>ROLES.find(r=>r.id===id);
+function currentMember(){return members.find(m=>m.memberId===session)||null}
+function memberCountsText(){const parts=ROLES.map(r=>`${r.name}: ${members.filter(m=>m.role===r.id).length}`).join(" · ");return `Registered members: ${members.length} — ${parts}`}
+function renderMemberCounts(){const f=$("#memberCounts");if(f)f.textContent=memberCountsText();const a=$("#accountCounts");if(a)a.textContent=memberCountsText()}
+function updateAuthUI(){const m=currentMember();const nav=$("#navAccount");if(nav)nav.hidden=!m;const hero=$("#heroRegister");if(hero){hero.dataset.nav=m?"account":"register";hero.textContent=m?`My Account — ${m.name}`:"Register free — join Propertiesindi"}}
+function fieldErr(id,msg){const e=document.getElementById("err_"+id);if(e){e.textContent=msg||"";e.hidden=!msg}}
+function pwStrength(pw){let s=0;if(pw.length>=6)s++;if(pw.length>=10)s++;if(/[a-z]/.test(pw)&&/[A-Z]/.test(pw))s++;if(/\d/.test(pw))s++;if(/[^A-Za-z0-9]/.test(pw))s++;return ["Weak","Weak","Fair","Good","Strong","Strong"][s]}
+function buildRegister(){
+ $("#roleGrid").innerHTML=ROLES.map(r=>`<button type="button" class="role-card ${r.id===regRole?"selected":""}" data-role="${r.id}" aria-pressed="${r.id===regRole}"><strong>${esc(r.name)}</strong><span>${esc(r.desc)}</span></button>`).join("");
+ $$("#roleGrid [data-role]").forEach(b=>b.onclick=()=>{regRole=b.dataset.role;buildRegister()});
+ renderRegForm();
+}
+function renderRegForm(){
+ const role=roleById(regRole);const form=$("#regForm");form.hidden=false;$("#regWelcome").hidden=true;
+ const roleFields=role.fields.map(f=>`<label>${esc(f.label)}${f.kind==="select"
+  ?`<select id="rf_${f.k}">${f.opts.map(o=>`<option>${esc(o)}</option>`).join("")}</select>`
+  :`<input id="rf_${f.k}" type="${f.kind}" ${f.ph?`placeholder="${esc(f.ph)}"`:""}>`}<span class="field-err" id="err_rf_${f.k}" hidden></span></label>`).join("");
+ form.innerHTML=`
+ <label>Full name<input id="reg_name" autocomplete="name" placeholder="Your full name"><span class="field-err" id="err_reg_name" hidden></span></label>
+ <label>Mobile number<input id="reg_mobile" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile number"><span class="field-err" id="err_reg_mobile" hidden></span></label>
+ <label>Email<input id="reg_email" type="email" autocomplete="email" placeholder="you@example.com"><span class="field-err" id="err_reg_email" hidden></span></label>
+ <label>City<select id="reg_city">${CITIES.map(c=>`<option>${c}</option>`).join("")}<option>Outside Karnataka</option></select><span class="field-err" id="err_reg_city" hidden></span></label>
+ <label>Password<div class="pw-wrap"><input id="reg_pw" type="password" autocomplete="new-password" placeholder="At least 6 characters"><button type="button" class="btn secondary sm pw-toggle" data-pw="reg_pw">Show</button></div><span class="field-err" id="err_reg_pw" hidden></span><span class="pw-hint" id="pwHint">Strength: —</span></label>
+ <label>Confirm password<div class="pw-wrap"><input id="reg_pw2" type="password" autocomplete="new-password" placeholder="Repeat the password"><button type="button" class="btn secondary sm pw-toggle" data-pw="reg_pw2">Show</button></div><span class="field-err" id="err_reg_pw2" hidden></span></label>
+ <fieldset><legend>${esc(role.name)} details</legend>${roleFields}</fieldset>
+ <label class="check"><input type="checkbox" id="reg_terms"> I agree to the Propertiesindi terms and confirm these details are mine.</label>
+ <span class="field-err" id="err_reg_terms" hidden></span>
+ <button class="btn primary wide" type="submit">Register as ${esc(role.name)}</button>`;
+ $$("#regForm .pw-toggle").forEach(b=>b.onclick=()=>{const inp=document.getElementById(b.dataset.pw);const show=inp.type==="password";inp.type=show?"text":"password";b.textContent=show?"Hide":"Show"});
+ $("#reg_pw").addEventListener("input",e=>{$("#pwHint").textContent="Strength: "+(e.target.value?pwStrength(e.target.value):"—")});
+ form.onsubmit=submitRegistration;
+}
+function submitRegistration(e){
+ e.preventDefault();const role=roleById(regRole);const msg=$("#regMsg");msg.textContent="";msg.className="form-msg";
+ const name=$("#reg_name").value.trim(),mobile=$("#reg_mobile").value.trim(),email=$("#reg_email").value.trim(),city=$("#reg_city").value,pw=$("#reg_pw").value,pw2=$("#reg_pw2").value,terms=$("#reg_terms").checked;
+ let ok=true;const chk=(id,cond,text)=>{fieldErr(id,cond?"":text);if(!cond)ok=false};
+ chk("reg_name",name.length>=3,"Enter your full name (at least 3 characters).");
+ chk("reg_mobile",/^\d{10}$/.test(mobile),"Enter a valid 10-digit mobile number.");
+ chk("reg_email",/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),"Enter a valid email address.");
+ chk("reg_city",!!city,"Select your city.");
+ chk("reg_pw",pw.length>=6,"Password must be at least 6 characters.");
+ chk("reg_pw2",pw2===pw&&pw2.length>0,"Passwords do not match. Re-enter the same password.");
+ chk("reg_terms",terms,"Please accept the terms to register.");
+ if(!ok){msg.textContent="Please fix the highlighted fields and try again.";msg.className="form-msg err";return}
+ const dupMobile=members.find(m=>m.mobile===mobile);
+ if(dupMobile){fieldErr("reg_mobile",`This mobile is already registered as ${dupMobile.roleName} (${dupMobile.memberId}). Sign in or use another number.`);msg.textContent="Duplicate registration blocked — mobile number already registered.";msg.className="form-msg err";return}
+ const dupEmail=members.find(m=>m.email.toLowerCase()===email.toLowerCase());
+ if(dupEmail){fieldErr("reg_email",`This email is already registered as ${dupEmail.roleName} (${dupEmail.memberId}). Sign in or use another email.`);msg.textContent="Duplicate registration blocked — email already registered.";msg.className="form-msg err";return}
+ const details={};role.fields.forEach(f=>{const el=document.getElementById("rf_"+f.k);details[f.label]=el?el.value.trim():""});
+ const member={memberId:"PI-2026-"+String(members.length+1).padStart(4,"0"),role:role.id,roleName:role.name,name,mobile,email,city,password:pw,details,at:Date.now()};
+ members.push(member);LS.set("members",members);session=member.memberId;LS.set("session",session);LS.set("actingRole",member.role);
+ updateAuthUI();renderMemberCounts();
+ const w=$("#regWelcome");$("#regForm").hidden=true;w.hidden=false;
+ w.innerHTML=`<div class="welcome-card"><h2>Welcome, ${esc(member.name)}</h2><p>You are registered as <strong>${esc(member.roleName)}</strong>.</p><p>Your Member ID is <strong class="member-id">${esc(member.memberId)}</strong> — keep it for enquiries and support.</p><div class="actions"><button class="btn primary" data-nav="account">Go to My Account</button><button class="btn secondary" id="regAnother">Register another account</button></div></div>`;
+ bindNav(w);$("#regAnother").onclick=()=>{w.hidden=true;renderRegForm();window.scrollTo({top:0})};
+ msg.textContent="Registration complete. You are signed in.";msg.className="form-msg ok";toast("Welcome to Propertiesindi, "+member.name);
+}
+function renderAccount(){
+ const body=$("#accountBody");if(!body)return;const m=currentMember();
+ if(!m){body.innerHTML=`<p class="muted">Sign in with the mobile number and password you registered with.</p>
+ <form id="signForm" novalidate><label>Mobile number<input id="sign_mobile" inputmode="tel" placeholder="10-digit mobile number"></label>
+ <label>Password<div class="pw-wrap"><input id="sign_pw" type="password" placeholder="Your password"><button type="button" class="btn secondary sm pw-toggle" data-pw="sign_pw">Show</button></div></label>
+ <button class="btn primary wide" type="submit">Sign in</button><p id="signMsg" class="form-msg" role="status"></p></form>
+ <p class="muted sm-note">New to Propertiesindi? <button class="linkbtn" data-nav="register">Register first</button></p>
+ <div class="counts-box" id="accountCounts">${esc(memberCountsText())}</div>`;
+  bindNav(body);
+  body.querySelector(".pw-toggle").onclick=function(){const inp=document.getElementById(this.dataset.pw);const show=inp.type==="password";inp.type=show?"text":"password";this.textContent=show?"Hide":"Show"};
+  $("#signForm").onsubmit=e=>{e.preventDefault();const out=$("#signMsg");const mob=$("#sign_mobile").value.trim(),pw=$("#sign_pw").value;
+   const found=members.find(x=>x.mobile===mob);
+   if(!/^\d{10}$/.test(mob)){out.textContent="Enter a valid 10-digit mobile number.";out.className="form-msg err";return}
+   if(!found){out.textContent="No account found for this mobile number. Register first.";out.className="form-msg err";return}
+   if(found.password!==pw){out.textContent="Incorrect password for this account. Try again.";out.className="form-msg err";return}
+   session=found.memberId;LS.set("session",session);updateAuthUI();renderAccount();toast("Signed in as "+found.name)};return}
+ const acting=LS.get("actingRole",m.role);
+ const rows=[["Member ID",m.memberId],["Role",m.roleName],["Full name",m.name],["Mobile",m.mobile],["Email",m.email],["City",m.city],...Object.entries(m.details||{}).filter(([,v])=>v!=="")];
+ body.innerHTML=`<div class="welcome-card"><h2>${esc(m.name)}</h2><p class="muted">${esc(m.roleName)} · Member since ${new Date(m.at).toLocaleDateString("en-IN")}</p>
+ <table class="cmp profile">${rows.map(([k,v])=>`<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</table>
+ <label>Acting role for Post Property &amp; Advertise<select id="actingRoleSel">${ROLES.map(r=>`<option value="${r.id}" ${r.id===acting?"selected":""}>${esc(r.name)}</option>`).join("")}</select></label>
+ <p class="muted sm-note">Post Property and Advertise forms are prefilled with your name and mobile, and the seller type follows your acting role.</p>
+ <div class="actions"><button class="btn primary" data-nav="post">Post Property</button><button class="btn secondary" data-nav="advertise">Advertise</button><button class="btn secondary" data-nav="register">Register another account</button><button class="btn ghost" id="signOut">Sign out</button></div></div>
+ <div class="counts-box" id="accountCounts">${esc(memberCountsText())}</div>`;
+ bindNav(body);
+ $("#actingRoleSel").onchange=e=>{LS.set("actingRole",e.target.value);toast("Acting role: "+roleById(e.target.value).name)};
+ $("#signOut").onclick=()=>{session=null;LS.set("session",null);updateAuthUI();renderAccount();toast("Signed out")};
+}
+function prefillFromProfile(v){const m=currentMember();if(!m)return;
+ if(v==="post"){const n=$("#pSeller"),p=$("#pPhone");if(n)n.value=m.name;if(p)p.value=m.mobile;
+  const map={landowner:"Owner",buildingowner:"Owner",broker:"Agent",developer:"Developer"};const ar=LS.get("actingRole",m.role);const st=$("#pSellerType");if(st&&map[ar])st.value=map[ar]}
+ if(v==="advertise"){const n=$("#adName"),p=$("#adPhone");if(n)n.value=m.name;if(p)p.value=m.mobile}}
 /* ---------- Saved / Advertise / Nav ---------- */
 function renderSaved(){const items=saved.map(id=>all().find(l=>l.id===id)).filter(Boolean);const box=$("#savedList");box.innerHTML=items.map((l,i)=>card(l,i)).join("");$("#savedEmpty").hidden=items.length>0;bindCards(box)}
 function buildAdvertise(){$("#rateCards").innerHTML=PLANS.map(p=>`<div class="rate ${["featured","prime","spotlight"].includes(p.id)?"gold":""}"><h3>${p.name}</h3><p class="amt">${inr(p.price)}<span class="meta"> / ${p.dur}</span></p><p class="muted">${p.desc}</p><span class="badge">Labelled Advertisement / Sponsored</span></div>`).join("");
  $("#adProduct").innerHTML=PLANS.map(p=>`<option value="${p.name}">${p.name} — ${inr(p.price)}</option>`).join("")}
-function showView(v){["home","post","dashboard","saved","advertise"].forEach(x=>$("#view-"+x).hidden=x!==v);window.scrollTo({top:0});if(v==="saved")renderSaved()}
+function showView(v){["home","post","dashboard","saved","advertise","register","account"].forEach(x=>$("#view-"+x).hidden=x!==v);window.scrollTo({top:0});if(v==="saved")renderSaved();if(v==="account")renderAccount();if(v==="post"||v==="advertise")prefillFromProfile(v)}
 function bindNav(scope){(scope||document).querySelectorAll("[data-nav]").forEach(b=>b.onclick=e=>{e.preventDefault();showView(b.dataset.nav)})}
 function syncTxnTabs(){$$("#txnTabs button").forEach(b=>b.classList.toggle("active",b.dataset.txn===state.txn))}
 /* ---------- Init ---------- */
@@ -293,7 +425,7 @@ function init(){
  $("#compareClose").onclick=()=>$("#compareModal").hidden=true;$("#detailClose").onclick=()=>$("#detailModal").hidden=true;
  document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("#detailModal").hidden=true;$("#compareModal").hidden=true}});
  $$(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)m.hidden=true}));
- buildPost();buildAdvertise();bindNav(document);
+ buildPost();buildAdvertise();buildRegister();renderMemberCounts();updateAuthUI();bindNav(document);
  $("#dashForm").onsubmit=e=>{e.preventDefault();const ph=$("#dashPhone").value.trim();
   if(!/^[6-9]\d{9}$/.test(ph)){$("#dashMsg").textContent="Enter a valid 10-digit mobile number.";$("#dashMsg").className="form-msg err";return}renderDashboard(ph)};
  $("#adForm").onsubmit=e=>{e.preventDefault();const m=$("#adFormMsg");const ph=$("#adPhone").value.trim();

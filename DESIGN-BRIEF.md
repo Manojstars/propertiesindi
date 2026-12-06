@@ -1,7 +1,8 @@
-# Design Brief — Land & Big Buildings (Static / GitHub Pages)
+# Design Brief — Propertiesindi (Static / GitHub Pages)
 
-- **Product in one sentence:** A Bengaluru/Karnataka-first portal for big properties — plots, land, warehouses and commercial buildings — for buyers, lessees, sellers and advertisers.
-- **Primary action per screen:** Home → search plots & land; Results → open a property / refine filters; Detail → send an enquiry; Post Property → publish a listing; Dashboard → highlight a listing; Advertise → send an ad enquiry.
+- **Product in one sentence:** Propertiesindi — a Bengaluru/Karnataka-first portal for big properties — plots, land, warehouses and commercial buildings — for buyers, lessees, sellers and advertisers.
+- **Primary action per screen:** Home → search plots & land; Results → open a property / refine filters; Detail → send an enquiry; Post Property → publish a listing; Dashboard → highlight a listing; Advertise → send an ad enquiry; Register → pick a role and create an account; My Account → act in a chosen role (post / advertise prefilled from the profile).
+- **Wordmark:** "Properties" in the display serif with "indi" picked out in earth tone — one word, no space — set over a small "Bengaluru · Karnataka" line.
 - **Emotional tone:** Grounded, precise, trustworthy — a survey ledger, not a glossy flat portal.
 - **Palette direction:** Survey-green + earthy land tones derived from Karnataka soil/survey maps for this build only. OKLCH tokens, 9-step neutral ramp, light + dark themes. Gold is reserved strictly for paid highlight (Featured / Prime / Spotlight) so paid placement reads instantly and never decorates free UI.
 - **References:** 99acres (filter depth for commercial/land), Housing.com (clean visual browsing), Zillow (compare + saved-search discipline) — borrow the mechanics, not the look.

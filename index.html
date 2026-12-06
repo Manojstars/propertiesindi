@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Land &amp; Big Buildings — Bengaluru | Plots &amp; Land for Sale in Karnataka</title>
+<title>Propertiesindi | Plots &amp; Land for Sale in Karnataka</title>
 <meta name="description" content="Big properties only: plots, land, warehouses and commercial buildings in Bengaluru & Karnataka for sale, lease, rent, joint venture, auction and pre-leased deals.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,9 +14,9 @@
 <a class="skip" href="#results">Skip to listings</a>
 <header class="topbar">
   <div class="wrap topbar-in">
-    <a class="brand" href="#" data-nav="home" aria-label="Land and Big Buildings home">
+    <a class="brand" href="#" data-nav="home" aria-label="Propertiesindi home">
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg>
-      <span>Land <em>&amp;</em> Big Buildings<small>Bengaluru · Karnataka</small></span>
+      <span>Properties<em>indi</em><small>Bengaluru · Karnataka</small></span>
     </a>
     <nav class="mainnav" aria-label="Main">
       <button data-nav="home">Buy Plots</button>
@@ -24,6 +24,8 @@
       <button data-nav="post">Post Property</button>
       <button data-nav="dashboard">Seller Dashboard</button>
       <button data-nav="advertise">Advertise</button>
+      <button data-nav="register" id="navRegister">Register</button>
+      <button data-nav="account" id="navAccount" hidden>My Account</button>
     </nav>
     <button id="themeToggle" class="iconbtn" aria-label="Toggle dark theme" title="Toggle theme">
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
@@ -45,6 +47,10 @@
         <button class="btn primary" type="submit">Search properties</button>
       </form>
       <div class="chips" id="localityChips" aria-label="Popular areas"></div>
+      <div class="hero-cta">
+        <button class="btn primary" data-nav="register" id="heroRegister">Register free — join Propertiesindi</button>
+        <span class="muted">For buyers, renters, land owners, brokers, developers, advertisers and NRI buyers.</span>
+      </div>
     </div>
   </section>
 
@@ -134,6 +140,27 @@
   </section>
 </main>
 
+<main id="view-register" hidden>
+  <section class="wrap narrow reg-wrap">
+    <h1>Create your Propertiesindi account</h1>
+    <p class="muted">Pick who you are — every role gets its own registration form. One account per mobile number and email.</p>
+    <h2 class="reg-h">1. Choose your role</h2>
+    <div id="roleGrid" class="role-grid" role="group" aria-label="Choose your role"></div>
+    <h2 class="reg-h">2. Your details</h2>
+    <div id="regWelcome" hidden></div>
+    <form id="regForm" novalidate></form>
+    <p id="regMsg" class="form-msg" role="status"></p>
+    <p class="muted sm-note">Already registered? <button class="linkbtn" data-nav="account">Sign in to My Account</button></p>
+  </section>
+</main>
+
+<main id="view-account" hidden>
+  <section class="wrap narrow reg-wrap">
+    <h1>My Account</h1>
+    <div id="accountBody"></div>
+  </section>
+</main>
+
 <div id="compareBar" class="comparebar" hidden><span id="compareText"></span><button id="compareOpen" class="btn primary sm">Compare now</button><button id="compareClear" class="btn ghost sm">Clear</button></div>
 
 <div id="detailModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle"><div class="modal-card"><button class="iconbtn close" id="detailClose" aria-label="Close details">✕</button><div id="detailBody"></div></div></div>
@@ -141,7 +168,8 @@
 <div id="toast" class="toast" hidden role="status"></div>
 
 <footer class="wrap foot">
-  <p><strong>Land &amp; Big Buildings — Bengaluru.</strong> Big properties only. Seed listings on this MVP are sample listings, clearly tagged, until real inventory is added. Phone numbers stay masked until an enquiry is sent.</p>
+  <p><strong>Propertiesindi.</strong> Big properties only — Bengaluru &amp; Karnataka. Seed listings on this MVP are sample listings, clearly tagged, until real inventory is added. Phone numbers stay masked until an enquiry is sent.</p>
+  <p id="memberCounts" class="member-counts">Registered members: 0</p>
 </footer>
 <script src="app.js"></script>
 </body>

@@ -102,6 +102,32 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp th,table.
 .skel{height:300px;border-radius:14px;background:linear-gradient(100deg,var(--muted-bg) 40%,var(--n2) 50%,var(--muted-bg) 60%);background-size:200% 100%;animation:sh 1.2s infinite}
 @keyframes sh{to{background-position:-200% 0}}
 .saved-searches{margin-top:12px;font-size:14px}.saved-searches button{display:block;width:100%;text-align:left;background:var(--muted-bg);border:1px solid var(--border);border-radius:8px;padding:8px;margin-top:6px;cursor:pointer}
+.hero-cta{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.linkbtn{background:none;border:0;padding:0;color:var(--green-d);font-weight:700;cursor:pointer;text-decoration:underline;font-size:inherit}
+.reg-wrap{max-width:820px}
+.reg-h{font-size:20px;margin:24px 0 12px}
+.role-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.role-card{text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow1);transition:transform .2s var(--ease),border-color .2s}
+.role-card:hover{transform:translateY(-1px)}
+.role-card strong{font-size:16px}
+.role-card span{font-size:14px;color:var(--muted)}
+.role-card.selected{border:2px solid var(--green);background:var(--muted-bg)}
+#regForm label{margin-bottom:14px}
+#regForm fieldset{border:1px solid var(--border);border-radius:14px;padding:14px;margin:0 0 14px}
+#regForm legend{font-weight:700;padding:0 6px}
+.pw-wrap{display:flex;gap:8px;align-items:stretch}
+.pw-wrap input{flex:1}
+.pw-wrap .pw-toggle{margin-top:6px;white-space:nowrap}
+.pw-hint{display:block;font-size:13px;color:var(--muted);font-weight:500;margin-top:4px}
+.field-err{display:block;color:var(--error);font-size:13px;font-weight:600;margin-top:4px}
+.welcome-card{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--green);border-radius:14px;padding:20px;box-shadow:var(--shadow1)}
+.welcome-card .member-id{color:var(--green-d);font-size:18px}
+.welcome-card .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.welcome-card label{margin-top:14px}
+table.cmp.profile{margin-top:12px}
+.counts-box{margin-top:16px;background:var(--muted-bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:14px}
+.member-counts{font-size:13px}
+#signForm label{margin-bottom:14px}
 @media (max-width:760px){
   .layout{grid-template-columns:1fr}.filters{position:static;max-height:none}
   .searchband{grid-template-columns:1fr}.mainnav{margin-left:0}
