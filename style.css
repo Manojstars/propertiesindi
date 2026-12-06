@@ -15,6 +15,10 @@ html[data-theme="dark"]{
   --shadow1:0 2px 10px oklch(0% 0 0/.35); --shadow2:0 12px 32px oklch(0% 0 0/.45);
 }
 *{box-sizing:border-box} html{scroll-behavior:smooth}
+/* The hidden attribute must always win: author display rules (.modal{display:flex},
+   .comparebar{display:flex}) otherwise override the UA [hidden] style and the
+   detail/compare overlays render (and block clicks) on page load. */
+[hidden]{display:none!important}
 body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.5}
 h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.15;margin:0 0 12px}
 h1{font-size:clamp(28px,5vw,44px)} h2{font-size:24px} h3{font-size:20px}
